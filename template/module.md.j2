@@ -21,7 +21,7 @@
 {% set blocks = {} %}
 
 {% macro accumulate_blocks(opts) %}
-{% for name, spec in opts.items() %}{% if spec.suboptions %}{{ blocks.__setitem__(name, spec.suboptions) or '' }}{{ accumulate_blocks(spec.suboptions) or '' }}{% endif %}{% endfor %}
+{% for name, spec in opts.items() %}{% if spec.suboptions %}{{ blocks.update({name: spec.suboptions}) or '' }}{{ accumulate_blocks(spec.suboptions) or '' }}{% endif %}{% endfor %}
 {% endmacro %}
 
 {{ accumulate_blocks(options) }}

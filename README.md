@@ -156,6 +156,8 @@ Please refer to the [official Ansible deprecation documentation](https://docs.an
 
 This repository provides an [example Markdown template](./template/module.md.j2) that can be used in conjunction with the `-t` argument.
 
+Templates are rendered in Jinja2's [sandboxed environment](https://jinja.palletsprojects.com/en/stable/sandbox/), so a template cannot reach Python internals to run arbitrary code. Templates that used Python internals, such as `dict.__setitem__`, need updating; the example template uses `blocks.update({...})` instead.
+
 ## Building
 
 Install runtime and development dependencies with:
