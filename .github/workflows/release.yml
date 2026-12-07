@@ -7,15 +7,18 @@ on:
   release:
     types: [ published ]
 jobs:
-  release:
+  # Builds the distributions. It has no publishing token, so nothing that
+  # runs during the build (dependencies, build backend) can publish.
+  build:
     runs-on: ubuntu-latest
-    environment: pypi-release
     permissions:
-      id-token: write
+      contents: read
 
     steps:
       - name: checkout repo
         uses: actions/checkout@v7
+        with:
+          persist-credentials: false
 
       - name: setup python 3
         uses: actions/setup-python@v7
@@ -26,6 +29,29 @@ jobs:
         run: make build
         env:
           SPECDOC_VERSION: ${{ github.event.release.tag_name }}
+
+      - name: upload the distributions
+        uses: actions/upload-artifact@v7
+        with:
+          name: python-package-distributions
+          path: dist/
+          if-no-files-found: error
+
+  # Publishes the distributions built above. Only this job can mint the
+  # PyPI token, and it runs no project code.
+  release:
+    needs: build
+    runs-on: ubuntu-latest
+    environment: pypi-release
+    permissions:
+      id-token: write
+
+    steps:
+      - name: download the distributions
+        uses: actions/download-artifact@v8
+        with:
+          name: python-package-distributions
+          path: dist/
 
       - name: publish the release to pypi
         uses: pypa/gh-action-pypi-publish@7245906fb61fa33a13554f9d5fb856fe61758086 # pin@v1.14.3
