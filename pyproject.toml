@@ -32,7 +32,7 @@ license = "Apache-2.0"
 keywords = ["ansible"]
 dependencies = [
     "PyYAML>=6,<7",
-    "Jinja2>=3,<4",
+    "Jinja2>=3.1.6,<4",
 ]
 dynamic = ["version"]
 
