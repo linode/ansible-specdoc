@@ -180,4 +180,4 @@ The build writes `ansible_specdoc/version.py`, which supplies the dynamic versio
 make build SPECDOC_VERSION=v1.2.3
 ```
 
-A leading `v` is removed. Direct builds with `python3 -m build` use the version already in `ansible_specdoc/version.py`; they do not read `SPECDOC_VERSION`.
+A leading `v` is removed. The value must be a valid [PEP 440](https://peps.python.org/pep-0440/) version; anything else, including an empty value, stops the build. Direct builds with `python3 -m build` use the version already in `ansible_specdoc/version.py`; they do not read `SPECDOC_VERSION`.

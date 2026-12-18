@@ -1,31 +1,30 @@
 PYTHON ?= python3
-SPECDOC_VERSION ?= 0.0.0
 
 test:
 	pytest -s
 
 black:
-	black tests ansible_specdoc
+	black tests ansible_specdoc scripts
 
 isort:
-	isort tests ansible_specdoc
+	isort tests ansible_specdoc scripts
 
 autoflake:
-	autoflake tests ansible_specdoc
+	autoflake tests ansible_specdoc scripts
 
 format: black isort autoflake
 
 lint:
-	pylint tests ansible_specdoc
-	isort --check-only tests ansible_specdoc
-	autoflake --check tests ansible_specdoc
-	black --check --verbose tests ansible_specdoc
+	pylint tests ansible_specdoc scripts
+	isort --check-only tests ansible_specdoc scripts
+	autoflake --check tests ansible_specdoc scripts
+	black --check --verbose tests ansible_specdoc scripts
 
 deps:
 	$(PYTHON) -m pip install -e ".[dev]"
 
 create-version:
-	@printf '"""The version of this ansible-specdoc package."""\n\n__version__ = "$(patsubst v%,%,$(or $(SPECDOC_VERSION),0.0.0))"\n' > ansible_specdoc/version.py
+	@$(PYTHON) scripts/write_version.py
 
 build: deps create-version
 	$(PYTHON) -m build --sdist --wheel
