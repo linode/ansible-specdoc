@@ -114,10 +114,9 @@ class SpecDocModule:
         return json.dumps(self.__generate_doc_dict())
 
     def generate_jinja2(self, tmpl_str: str) -> str:
-        """Generates a text output from the given Jinja2 template.
+        """Render the template in Jinja2's sandbox.
 
-        Templates are rendered in Jinja2's sandbox, so a template cannot reach
-        Python internals to run arbitrary code.
+        The sandbox restricts access to private attributes and Python internals.
         """
         env = SandboxedEnvironment(trim_blocks=True, lstrip_blocks=True)
 
