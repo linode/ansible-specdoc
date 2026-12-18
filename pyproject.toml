@@ -32,7 +32,7 @@ license = "Apache-2.0"
 keywords = ["ansible"]
 dependencies = [
     "PyYAML>=6,<7",
-    "Jinja2>=3,<4",
+    "Jinja2>=3.1.6,<4",
 ]
 dynamic = ["version"]
 
@@ -41,6 +41,7 @@ dev = [
     "pytest>=9.1.1",
     "pylint>=4.1.2",
     "build>=1.6.1",
+    "packaging>=24",
     "black>=26.10.1",
     "isort>=9.0.2",
     "autoflake>=2.4.0",

@@ -6,11 +6,13 @@ import io
 import json
 import os
 import unittest
+from pathlib import Path
 from types import SimpleNamespace
 from typing import Any, Dict
 from unittest import mock
 
 import yaml
+from jinja2.exceptions import SecurityError
 
 from ansible_specdoc.cli import CLI, SpecDocModule
 from ansible_specdoc.objects import SpecDocMeta, SpecField
@@ -24,6 +26,9 @@ TEST_FILES_DIR = os.path.join(
 )
 
 MODULE_1_DIR = os.path.join(TEST_MODULES_DIR, "module_1.py")
+EXAMPLE_TEMPLATE = (
+    Path(__file__).resolve().parent.parent / "template" / "module.md.j2"
+)
 
 
 class TestDocs(unittest.TestCase):
@@ -248,6 +253,30 @@ class TestDocs(unittest.TestCase):
                     f"an empty {missing} field must be specified$",
                 ):
                     cli._inject_docs(source)
+
+
+class TestTemplateSandbox(unittest.TestCase):
+    """Templates are rendered in Jinja2's sandbox"""
+
+    def test_template_cannot_reach_python_internals(self):
+        """A template cannot walk from a global into Python internals"""
+        module = SpecDocModule()
+        module.load_file(MODULE_1_DIR)
+
+        with self.assertRaises(SecurityError):
+            module.generate_jinja2("{{ cycler.__init__.__globals__.os }}")
+
+    def test_example_template_renders(self):
+        """The shipped example template works in the sandbox"""
+        module = SpecDocModule()
+        module.load_file(MODULE_1_DIR)
+
+        output = module.generate_jinja2(
+            EXAMPLE_TEMPLATE.read_text(encoding="utf-8")
+        )
+
+        self.assertIn("# module_1", output)
+        self.assertIn("### my-dict", output)
 
 
 class TestCLIPrompt(unittest.TestCase):

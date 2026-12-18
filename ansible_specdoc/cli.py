@@ -11,8 +11,8 @@ import sys
 from types import ModuleType
 from typing import Optional, Tuple
 
-import jinja2
 import yaml
+from jinja2.sandbox import SandboxedEnvironment
 
 from ansible_specdoc.objects import SpecDocMeta
 
@@ -114,8 +114,11 @@ class SpecDocModule:
         return json.dumps(self.__generate_doc_dict())
 
     def generate_jinja2(self, tmpl_str: str) -> str:
-        """Generates a text output from the given Jinja2 template"""
-        env = jinja2.Environment(trim_blocks=True, lstrip_blocks=True)
+        """Render the template in Jinja2's sandbox.
+
+        The sandbox restricts access to private attributes and Python internals.
+        """
+        env = SandboxedEnvironment(trim_blocks=True, lstrip_blocks=True)
 
         template = env.from_string(tmpl_str)
         env.filters["format_json"] = self.__format_json

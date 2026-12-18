@@ -156,6 +156,10 @@ Please refer to the [official Ansible deprecation documentation](https://docs.an
 
 This repository provides an [example Markdown template](./template/module.md.j2) that can be used in conjunction with the `-t` argument.
 
+Jinja2's [sandbox](https://jinja.palletsprojects.com/en/stable/sandbox/) restricts template access to private attributes and Python internals. Templates can still call functions exposed by the module spec, so use templates you trust.
+
+If your template calls `blocks.__setitem__(key, value)`, use `blocks.update({key: value})` as shown in the example template.
+
 ## Building
 
 Install runtime and development dependencies with:
@@ -176,4 +180,4 @@ The build writes `ansible_specdoc/version.py`, which supplies the dynamic versio
 make build SPECDOC_VERSION=v1.2.3
 ```
 
-A leading `v` is removed. Direct builds with `python3 -m build` use the version already in `ansible_specdoc/version.py`; they do not read `SPECDOC_VERSION`.
+A leading `v` is removed. The value must be a valid [PEP 440](https://peps.python.org/pep-0440/) version; anything else, including an empty value, stops the build. Direct builds with `python3 -m build` use the version already in `ansible_specdoc/version.py`; they do not read `SPECDOC_VERSION`.
