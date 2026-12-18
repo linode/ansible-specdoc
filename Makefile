@@ -26,7 +26,8 @@ deps:
 create-version:
 	@$(PYTHON) scripts/write_version.py
 
-build: deps create-version
+build: deps
+	$(MAKE) create-version
 	$(PYTHON) -m build --sdist --wheel
 
 install: clean_dist build
